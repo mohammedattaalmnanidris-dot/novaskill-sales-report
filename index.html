@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill: свой отдел продаж или аутсорсинг</title>
+<meta name="description" content="Интерактивный отчёт для коммерческого директора: поток, скорость ответа, воронка и расчёт штата.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23132a43'/><path d='M8 22v-5M14 22v-8M20 22V11M26 22V7' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="brand">NovaSkill <span>Отдел продаж, июнь–август 2026</span></p>
+    <h1>Переходить на собственный отдел продаж. Подрядчика оставить на дни запусков.</h1>
+    <p class="lead">Поток за лето почти удвоился, 64 % контактов приходят вечером, а первый ответ занимает 8 ч 40 мин. Людей у подрядчика хватает, не хватает скорости.</p>
+    <dl class="answer">
+      <div><dt>в смене каждый день</dt><dd id="hShift"></dd></div>
+      <div><dt>базовый штат при графике 5/2</dt><dd id="hBase"></dd></div>
+      <div class="main"><dt>нанять с резервом</dt><dd id="hStaff"></dd></div>
+    </dl>
+    <button class="btn" data-open-rec>Показать рекомендацию</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="t1">
+    <div class="head">
+      <div><h2 id="t1">Поток растёт каждый месяц</h2><p>Среднее в день. Выберите месяц или нажмите на столбец.</p></div>
+      <div class="seg" role="group" aria-label="Период" id="period"></div>
+    </div>
+    <div class="tiles" id="tiles" aria-live="polite"></div>
+    <div class="charts">
+      <figure><figcaption>Новые тёплые контакты в день</figcaption><div id="chContacts"></div></figure>
+      <figure><figcaption>Горячие заявки в день</figcaption><div id="chHot"></div></figure>
+    </div>
+    <p class="note">Дни живого запуска выше среднего: 420 новых контактов, максимум 690. Горячих заявок бывает до 86 за день, пик обычно длится 2 дня.</p>
+  </section>
+
+  <section aria-labelledby="t2">
+    <div class="head"><div><h2 id="t2">Клиенты пишут вечером, а человека ждут почти 9 часов</h2><p>Скорость обработки и загрузка текущего подрядчика.</p></div></div>
+    <div class="two">
+      <div>
+        <h3>Когда приходят контакты</h3>
+        <div class="split" role="img" aria-label="64 % контактов приходят с 18:30 до 22:30, 36 % в остальное время">
+          <span style="flex:64" class="a">64 %</span><span style="flex:36" class="b">36 %</span></div>
+        <p class="key"><i class="a"></i>18:30–22:30 <i class="b"></i>остальное время</p>
+        <h3>Как быстро отвечает человек</h3>
+        <ul class="speed">
+          <li><span>За 15 минут</span><b>6 %</b><em style="--v:6%"></em></li>
+          <li><span>За 3 рабочих часа</span><b>34 %</b><em style="--v:34%"></em></li>
+        </ul>
+        <p class="note">Медиана первого касания: 8 ч 40 мин. На 65 % сообщений сначала отвечает только автоматика.</p>
+      </div>
+      <div>
+        <h3>Подрядчик сейчас</h3>
+        <table class="facts"><tbody>
+          <tr><th>Менеджеров в штате</th><td>12</td></tr>
+          <tr><th>В среднем в смене</th><td>9,2</td></tr>
+          <tr><th>Попыток звонка на менеджера в день</th><td>96</td></tr>
+          <tr><th>Сообщений на менеджера в день</th><td>118</td></tr>
+          <tr><th>На телефоне, включая гудки</th><td>128 мин</td></tr>
+          <tr><th>Зафиксированная активность</th><td>6,2 ч</td></tr>
+        </tbody></table>
+        <p class="callout" id="vendor"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t3">
+    <div class="head">
+      <div><h2 id="t3">Горячие заявки оплачивают в 6 раз чаще тёплых</h2><p id="fSub"></p></div>
+      <div class="seg" role="group" aria-label="Воронка" id="funnelSwitch"></div>
+    </div>
+    <ol class="funnel" id="funnel" aria-live="polite"></ol>
+    <p class="callout" id="fNote"></p>
+  </section>
+
+  <section aria-labelledby="t4">
+    <div class="head">
+      <div><h2 id="t4">Сколько менеджеров нужно в смене</h2><p>Двигайте ползунок и меняйте тип дня.</p></div>
+      <div class="seg" role="group" aria-label="Тип дня" id="day"></div>
+    </div>
+    <div class="sim">
+      <div class="ctrl">
+        <label for="mgr">Менеджеров в смене</label>
+        <div class="step"><button type="button" id="minus" aria-label="Меньше на одного">−</button><output id="mgrOut" for="mgr"></output><button type="button" id="plus" aria-label="Больше на одного">+</button></div>
+        <input type="range" id="mgr" min="4" max="30" value="7">
+        <div class="ends"><span>4</span><span>30</span></div>
+        <button type="button" class="link" id="fit"></button>
+      </div>
+      <div class="res" aria-live="polite">
+        <p class="status" id="status"></p>
+        <div class="bars" id="bars"></div>
+        <dl class="mini" id="mini"></dl>
+      </div>
+    </div>
+    <h3 class="gap">Как из смены получается штат</h3>
+    <ol class="calc" id="calc"></ol>
+    <p class="note" id="calcNote"></p>
+  </section>
+
+  <section class="final" aria-labelledby="t5">
+    <div><h2 id="t5">Решение: переходить поэтапно</h2>
+    <p id="finalText"></p></div>
+    <button class="btn" data-open-rec>Показать рекомендацию</button>
+  </section>
+
+  <details class="assume"><summary>Допущения и ограничения расчёта</summary>
+    <ul>
+      <li>48 часов полезной работы относятся к августу (176 контактов в день). Для других месяцев и дней запуска часы пересчитаны пропорционально числу контактов.</li>
+      <li>Статус: дефицит при загрузке выше 100 %, баланс от 85 до 100 %, резерв ниже 85 %.</li>
+      <li>В задании указаны и 6 смен в неделю, и график 5/2. Основной расчёт сделан для 5/2, вариант с 6 сменами показан рядом.</li>
+      <li>Резерв 20 % на отпуска, болезни и небольшие пики выбран автором отчёта.</li>
+      <li>В данных нет стоимости подрядчика, зарплат и среднего чека, поэтому экономия в деньгах не считается.</li>
+      <li>Все цифры о компании NovaSkill вымышлены для тестового задания.</li>
+    </ul>
+  </details>
+</main>
+
+<dialog id="rec" aria-labelledby="recT">
+  <button class="x" type="button" data-close aria-label="Закрыть">×</button>
+  <h2 id="recT">Рекомендация</h2>
+  <p class="big" id="recBig"></p>
+  <h3>Почему</h3><ul id="recWhy"></ul>
+  <h3>Как переходить</h3><ol id="recPlan"></ol>
+  <h3>Когда остановиться и пересмотреть</h3>
+  <p>Если после пилота медиана первого ответа не стала заметно ниже 8 ч 40 мин, расширять команду рано: сначала менять график и правила распределения заявок.</p>
+  <button class="btn" type="button" data-goto>Проверить в сценарии</button>
+</dialog>
+<div id="tip" role="status" hidden></div>
+<noscript><p class="wrap">Для интерактивного отчёта включите JavaScript.</p></noscript>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
