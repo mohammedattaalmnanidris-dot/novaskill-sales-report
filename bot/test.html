@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Проверка бота</title><pre id="o"></pre><script>
+const rows=[["d","Email"]],sent=[],P={BOT_TOKEN:"T",HOOK_KEY:"k",WEBAPP_URL:"https://script.google.com/macros/s/x/exec"},c={};let fail=false;
+const PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k],setProperty:(k,v)=>P[k]=v})},HtmlService={createHtmlOutput:t=>t},CacheService={getScriptCache:()=>({get:k=>c[k],put:(k,v)=>c[k]=v})},
+LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities={getUuid:()=>"u",formatDate:()=>"now"},
+SpreadsheetApp={flush(){},openById:()=>({getSheetByName:()=>{if(fail)throw Error("x");return{getLastRow:()=>rows.length,getRange:(r,a,n)=>({setNumberFormat(){return this},setValues(v){v.forEach((x,i)=>rows[r-1+i]=x)}})}}})},
+UrlFetchApp={fetch:(u,o)=>{sent.push([u.split("/").pop(),JSON.parse(o.payload)]);return{getContentText:()=>'{"ok":true,"result":{"username":"b"}}'}}};
+</script><script>
+fetch("Code.gs").then(r=>r.text()).then(src=>{(0,eval)(src);let id=0;const post=(text,key="k",uid=++id)=>doPost({parameter:{key},postData:{contents:JSON.stringify({update_id:uid,message:{chat:{id:5},text}})}}),last=()=>rows.at(-1)[1],say=()=>sent.at(-1)[1].text;
+const t=(n,v)=>o.textContent+=(v?"OK   ":"FAIL ")+n+"\n";
+post("test@example.com");t("обычный",last()==="test@example.com"&&say().includes("test@example.com"));
+post("Мой: Ivan.P+x@mail.co.uk, спасибо.");t("внутри текста",last()==="Ivan.P+x@mail.co.uk");
+post("a@b.ru; c@d.ru");t("два адреса",rows.at(-2)[1]==="a@b.ru"&&last()==="c@d.ru");
+post("почта@пример.рф");t("кириллица",last()==="почта@пример.рф");
+let n=rows.length;post("привет");post("bad@");post("/start");t("не email",rows.length===n);
+post("z@z.ru","wrong");t("чужой ключ",rows.length===n);
+post("d@d.ru","k",777);post("d@d.ru","k",777);t("повтор события",rows.length===n+1);
+post("=x@d.ru");t("формула не попадёт",last()==="x@d.ru");
+fail=true;post("q@q.ru","k",900);t("ошибка таблицы",say().startsWith("Не получилось"));fail=false;post("q@q.ru","k",900);t("после ошибки сохраняется",last()==="q@q.ru");
+setup();t("setup",sent.some(s=>s[0]==="setWebhook"&&s[1].url.endsWith("/exec?key=k")));});
+</script>
